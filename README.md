@@ -13,7 +13,7 @@ Things to cover:
 
 * Database initialization (Do rails db:migrate in the terminal)
 
-* Insert the seedfile data in the database (rails db:seed)
+* Insert the seedfile data in the database (Do rails db:seed)
 
 * How to run the test suite (Do rails s in the terminal)
 
