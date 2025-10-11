@@ -1,0 +1,119 @@
+<% content_for :title, @challenge.title %>
+
+<div class="container my-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+          <h1 class="h3 mb-0"><%= @challenge.title %></h1>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <span class="badge bg-info me-2"><%= @challenge.category %></span>
+            <% if @challenge.start_date > Time.current %>
+              <span class="badge bg-secondary">Upcoming</span>
+            <% elsif @challenge.end_date < Time.current %>
+              <span class="badge bg-dark">Completed</span>
+            <% else %>
+              <span class="badge bg-success">Active</span>
+            <% end %>
+          </div>
+
+          <h5>Description</h5>
+          <p><%= @challenge.description %></p>
+
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <h6><i class="bi bi-calendar-event"></i> Duration</h6>
+              <p class="text-muted">
+                <strong>Start:</strong> <%= @challenge.start_date.strftime("%B %d, %Y") %><br>
+                <strong>End:</strong> <%= @challenge.end_date.strftime("%B %d, %Y") %>
+              </p>
+            </div>
+            <div class="col-md-6">
+              <h6><i class="bi bi-award"></i> Point Rule</h6>
+              <p class="text-muted"><%= @challenge.point_rule || "No point rule specified" %></p>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <h6><i class="bi bi-person"></i> Creator</h6>
+            <p class="text-muted"><%= @challenge.creator.name %></p>
+          </div>
+
+          <%# Action Buttons %>
+          <div class="mt-4">
+            <% if logged_in? %>
+              <% if @is_participant %>
+                <%= button_to "Leave Challenge", leave_challenge_path(@challenge), method: :delete, class: "btn btn-danger", data: { confirm: "Are you sure you want to leave this challenge?" } %>
+                <%= link_to "Log Progress", new_challenge_progress_entry_path(@challenge), class: "btn btn-success" %>
+              <% elsif @challenge.end_date > Time.current %>
+                <%= button_to "Join Challenge", join_challenge_path(@challenge), method: :post, class: "btn btn-primary" %>
+              <% end %>
+
+              <% if @challenge.creator == current_user || current_user.is_admin? %>
+                <%= link_to "Edit", edit_challenge_path(@challenge), class: "btn btn-outline-secondary" %>
+                <%= button_to "Delete", challenge_path(@challenge), method: :delete, class: "btn btn-outline-danger", data: { confirm: "Are you sure?" } %>
+              <% end %>
+            <% else %>
+              <%= link_to "Login to Join", login_path, class: "btn btn-primary" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <%# Leaderboard %>
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-secondary text-white">
+          <h5 class="mb-0"><i class="bi bi-trophy-fill"></i> Leaderboard</h5>
+        </div>
+        <div class="card-body">
+          <% if @participants.any? %>
+            <div class="list-group list-group-flush">
+              <% @participants.first(10).each_with_index do |participant, index| %>
+                <div class="list-group-item d-flex justify-content-between align-items-center <%= 'bg-light' if logged_in? && participant.user == current_user %>">
+                  <div>
+                    <span class="badge <%= index < 3 ? 'bg-warning text-dark' : 'bg-secondary' %> me-2">
+                      #<%= index + 1 %>
+                    </span>
+                    <%= participant.user.name %>
+                  </div>
+                  <span class="badge bg-primary rounded-pill"><%= participant.points %> pts</span>
+                </div>
+              <% end %>
+            </div>
+            <% if @participants.count > 10 %>
+              <p class="text-center text-muted mt-3 mb-0">
+                and <%= @participants.count - 10 %> more...
+              </p>
+            <% end %>
+          <% else %>
+            <p class="text-muted text-center">No participants yet</p>
+          <% end %>
+        </div>
+      </div>
+
+      <%# My Progress (if participant) %>
+      <% if @is_participant && @participant %>
+        <div class="card shadow-sm">
+          <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="bi bi-graph-up"></i> My Progress</h5>
+          </div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="mb-0">Total Points</h6>
+                <p class="text-muted mb-0">Your current score</p>
+              </div>
+              <div class="text-end">
+                <h3 class="mb-0 text-primary"><%= @participant.points %></h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

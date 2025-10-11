@@ -1,0 +1,165 @@
+<% content_for :title, "Dashboard" %>
+
+<div class="container my-5">
+  <div class="row mb-4">
+    <div class="col">
+      <h1><i class="bi bi-speedometer2"></i> Welcome, <%= @user.name %>!</h1>
+      <p class="lead text-muted">Your personal fitness challenge dashboard</p>
+    </div>
+  </div>
+
+  <%# Statistics Cards %>
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary text-white shadow-sm">
+        <div class="card-body">
+          <h6 class="card-title">Total Points</h6>
+          <h2 class="mb-0"><%= @total_points %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-success text-white shadow-sm">
+        <div class="card-body">
+          <h6 class="card-title">Challenges Joined</h6>
+          <h2 class="mb-0"><%= @challenges_joined_count %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-info text-white shadow-sm">
+        <div class="card-body">
+          <h6 class="card-title">Badges Earned</h6>
+          <h2 class="mb-0"><%= @badges_earned_count %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-warning text-dark shadow-sm">
+        <div class="card-body">
+          <h6 class="card-title">Challenges Created</h6>
+          <h2 class="mb-0"><%= @challenges_created_count %></h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-8">
+      <%# Active Challenges %>
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="bi bi-trophy"></i> Active Challenges</h5>
+        </div>
+        <div class="card-body">
+          <% if @active_challenges.any? %>
+            <div class="list-group">
+              <% @active_challenges.each do |challenge| %>
+                <div class="list-group-item">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <h6 class="mb-1"><%= link_to challenge.title, challenge_path(challenge), class: "text-decoration-none" %></h6>
+                      <p class="mb-1 text-muted small">
+                        <span class="badge bg-info"><%= challenge.category %></span>
+                        Ends <%= challenge.end_date.strftime("%b %d, %Y") %>
+                      </p>
+                    </div>
+                    <% ranking = @rankings.find { |r| r[:challenge] == challenge } %>
+                    <% if ranking %>
+                      <div class="text-end">
+                        <div class="badge bg-primary">#<%= ranking[:rank] %> of <%= ranking[:total] %></div>
+                        <div class="text-muted small"><%= ranking[:points] %> pts</div>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted text-center">You're not participating in any active challenges.</p>
+            <%= link_to "Browse Challenges", challenges_path, class: "btn btn-primary d-block mx-auto" %>
+          <% end %>
+        </div>
+      </div>
+
+      <%# Recent Progress %>
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="bi bi-graph-up"></i> Recent Progress</h5>
+        </div>
+        <div class="card-body">
+          <% if @recent_progress.any? %>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Challenge</th>
+                    <th>Date</th>
+                    <th>Points</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @recent_progress.each do |entry| %>
+                    <tr>
+                      <td><%= link_to entry.challenge.title, challenge_path(entry.challenge), class: "text-decoration-none" %></td>
+                      <td><%= entry.entry_date.strftime("%b %d, %Y") %></td>
+                      <td><span class="badge bg-success"><%= entry.points %> pts</span></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-muted text-center">No progress logged yet.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <%# Recent Badges %>
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="mb-0"><i class="bi bi-award"></i> Recent Badges</h5>
+        </div>
+        <div class="card-body">
+          <% if @recent_badges.any? %>
+            <div class="list-group list-group-flush">
+              <% @recent_badges.each do |user_badge| %>
+                <div class="list-group-item">
+                  <h6 class="mb-1"><%= user_badge.badge.name %></h6>
+                  <p class="mb-1 text-muted small"><%= user_badge.badge.description %></p>
+                  <small class="text-muted">Earned <%= user_badge.awarded_at.strftime("%b %d, %Y") %></small>
+                </div>
+              <% end %>
+            </div>
+            <%= link_to "View All Badges", badges_user_path(@user), class: "btn btn-sm btn-outline-warning mt-3" %>
+          <% else %>
+            <p class="text-muted text-center">No badges earned yet.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <%# Upcoming Challenges %>
+      <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+          <h5 class="mb-0"><i class="bi bi-clock"></i> Upcoming</h5>
+        </div>
+        <div class="card-body">
+          <% if @upcoming_challenges.any? %>
+            <div class="list-group list-group-flush">
+              <% @upcoming_challenges.each do |challenge| %>
+                <div class="list-group-item">
+                  <h6 class="mb-1"><%= link_to challenge.title, challenge_path(challenge), class: "text-decoration-none" %></h6>
+                  <small class="text-muted">Starts <%= challenge.start_date.strftime("%b %d, %Y") %></small>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted text-center small">No upcoming challenges.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

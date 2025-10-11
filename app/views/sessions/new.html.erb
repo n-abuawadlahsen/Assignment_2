@@ -1,0 +1,39 @@
+<% content_for :title, "Login" %>
+
+<div class="container">
+  <div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow">
+        <div class="card-body p-5">
+          <h1 class="card-title text-center mb-4">
+            <i class="bi bi-box-arrow-in-right text-primary"></i>
+            Login
+          </h1>
+
+          <%= form_with url: login_path, method: :post, local: true do |f| %>
+            <div class="mb-3">
+              <%= f.label :email, class: "form-label" %>
+              <%= f.email_field :email, class: "form-control", placeholder: "your@email.com", required: true, autofocus: true %>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :password, class: "form-label" %>
+              <%= f.password_field :password, class: "form-control", required: true %>
+            </div>
+
+            <div class="d-grid">
+              <%= f.submit "Login", class: "btn btn-primary btn-lg" %>
+            </div>
+          <% end %>
+
+          <hr class="my-4">
+
+          <p class="text-center text-muted">
+            Don't have an account?
+            <%= link_to "Sign up here", signup_path, class: "text-decoration-none" %>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

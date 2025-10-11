@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  category: MyString
+  start_date: 2025-10-10 20:09:19
+  end_date: 2025-10-10 20:09:19
+  point_rule: MyText
+  creator: one
+
+two:
+  title: MyString
+  description: MyText
+  category: MyString
+  start_date: 2025-10-10 20:09:19
+  end_date: 2025-10-10 20:09:19
+  point_rule: MyText
+  creator: two

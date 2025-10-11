@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  challenge: one
+  user: one
+  entry_date: 2025-10-10 20:10:08
+  points: 1
+
+two:
+  challenge: two
+  user: two
+  entry_date: 2025-10-10 20:10:08
+  points: 1
