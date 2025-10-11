@@ -17,7 +17,7 @@ Things to cover:
 
 * How to run the test suite (Do rails s in the terminal)
 
-* ...
+  
 
 *  Authors: Rodolfo Bertens, Nader Abuawad, Maximiliano Huerta (group 3)
 
